@@ -1,0 +1,2079 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+document.addEventListener('click', function(e){
+  var toggle = e.target.closest('[data-nav-toggle]');
+  var panel = document.querySelector('[data-mobile-nav]');
+  if (toggle) { if (panel) panel.classList.toggle('open'); return; }
+  if (e.target.closest('[data-mobile-nav] a')) { if (panel) panel.classList.remove('open'); }
+});
+</script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+<style>
+/* TABLE Restaurant — Webfonts
+   Display: Cormorant Garamond (high-contrast serif)
+   Body/UI: Inter
+   Loaded from Google Fonts. Consumers get these @import lines. */
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@400;500;600&display=swap');
+
+/* TABLE Restaurant — Color tokens
+   Palette from the brand pack: obsidian, warm ivory, champagne gold, white.
+   Burgundy is the color of the supplied logo mark; kept as a documented
+   secondary so material built around the logo stays consistent. */
+
+:root {
+  /* --- Base palette --- */
+  --obsidian: #111111;
+  --obsidian-soft: #1c1b19;
+  --ivory: #f5f1e8;
+  --ivory-deep: #ece5d6;
+  --gold: #b79a63;
+  --gold-deep: #a2854e;
+  --gold-soft: #d7c39a;
+  --white: #ffffff;
+  --burgundy: #8f3a34; /* supplied logo mark */
+
+  /* Neutral ink scale (near-black typography on light) */
+  --ink-900: #141311;
+  --ink-700: #3a3733;
+  --ink-500: #6b665e;
+  --ink-300: #a49e93;
+  --hairline: #ded7c8;      /* 1px borders on ivory */
+  --hairline-dark: #2c2a27; /* 1px borders on obsidian */
+
+  /* --- Semantic aliases --- */
+  --surface-page: var(--ivory);
+  --surface-raised: var(--white);
+  --surface-dark: var(--obsidian);
+  --surface-dark-soft: var(--obsidian-soft);
+
+  --text-strong: var(--ink-900);
+  --text-body: var(--ink-700);
+  --text-muted: var(--ink-500);
+  --text-on-dark: var(--white);
+  --text-on-dark-muted: #b7b1a6;
+
+  --accent: var(--gold);
+  --accent-hover: var(--gold-deep);
+  --accent-contrast: var(--obsidian);
+
+  --border-soft: var(--hairline);
+  --border-on-dark: var(--hairline-dark);
+}
+
+/* TABLE Restaurant — Typography tokens
+   Display serif for headlines, Inter for everything else.
+   Hero-to-body contrast is kept at ~3:1 or greater. */
+
+:root {
+  --font-display: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --font-body: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+
+  /* Display scale (serif) */
+  --fs-hero: clamp(3.25rem, 8vw, 6.5rem); /* @kind font */
+  --fs-display: clamp(2.5rem, 5vw, 3.75rem); /* @kind font */
+  --fs-title: 2rem;                          /* 32px section titles */
+  --fs-subtitle: 1.5rem;                     /* 24px */
+
+  /* Body scale (sans) */
+  --fs-lead: 1.25rem;   /* 20px intro paragraphs */
+  --fs-body: 1.0625rem; /* 17px paragraphs */
+  --fs-small: 0.9375rem;/* 15px */
+  --fs-label: 0.75rem;  /* 12px tracked eyebrow labels */
+
+  /* Weights */
+  --fw-regular: 400; /* @kind font */
+  --fw-medium: 500; /* @kind font */
+  --fw-semibold: 600; /* @kind font */
+
+  /* Line heights */
+  --lh-tight: 1.05; /* @kind font */
+  --lh-snug: 1.25; /* @kind font */
+  --lh-body: 1.65; /* @kind font */
+
+  /* Tracking */
+  --ls-label: 0.22em; /* eyebrow / nav */
+  --ls-logo: 0.32em;  /* T A B L E wordmark */
+  --ls-tight: -0.01em;
+}
+
+/* TABLE Restaurant — Spacing, layout & radius tokens */
+
+:root {
+  /* Spacing scale */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+  --sp-24: 96px;   /* minimum desktop section padding */
+  --sp-32: 128px;
+
+  /* Layout */
+  --content-max: 1100px;
+  --prose-max: 62ch;      /* ~65 characters */
+  --section-pad-y: 96px;  /* desktop */
+  --gutter: 24px;
+
+  /* Radius — max 8px per brand rules */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-pill: 999px;
+
+  /* Border widths */
+  --bw-hair: 1px;
+}
+
+</style>
+<script>
+/* @ds-bundle: {"format":4,"namespace":"TABLERestaurantDesignSystem_e984dc","components":[{"name":"Button","sourcePath":"components/core/Button.jsx"},{"name":"Icon","sourcePath":"components/core/Icon.jsx"},{"name":"ImagePlaceholder","sourcePath":"components/core/ImagePlaceholder.jsx"},{"name":"InfoRow","sourcePath":"components/core/InfoRow.jsx"},{"name":"SectionLabel","sourcePath":"components/core/SectionLabel.jsx"},{"name":"MenuItem","sourcePath":"components/menu/MenuItem.jsx"},{"name":"About","sourcePath":"ui_kits/about/About.jsx"},{"name":"Home","sourcePath":"ui_kits/homepage/Home.jsx"},{"name":"Menu","sourcePath":"ui_kits/menu/Menu.jsx"},{"name":"MENU_CATEGORIES","sourcePath":"ui_kits/menu/menuData.js"}],"sourceHashes":{"components/core/Button.jsx":"48fe40763669","components/core/Icon.jsx":"288ba0566454","components/core/ImagePlaceholder.jsx":"e91488dfb838","components/core/InfoRow.jsx":"1c091df29bf1","components/core/SectionLabel.jsx":"a6b0ec0e1fb3","components/menu/MenuItem.jsx":"668884714df6","ui_kits/about/About.jsx":"43ba6d84185e","ui_kits/homepage/Home.jsx":"dcf924c2febe","ui_kits/menu/Menu.jsx":"ac291a026af3","ui_kits/menu/menuData.js":"7925c0291eb5"},"inlinedExternals":[],"unexposedExports":[]} */
+
+(() => {
+
+const __ds_ns = (window.TABLERestaurantDesignSystem_e984dc = window.TABLERestaurantDesignSystem_e984dc || {});
+
+const __ds_scope = {};
+
+(__ds_ns.__errors = __ds_ns.__errors || []);
+
+// components/core/Button.jsx
+try { (() => {
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
+/**
+ * Primary call-to-action button for TABLE.
+ * Variants:
+ *   solid   — champagne gold fill, obsidian text (main CTA)
+ *   outline — 1px gold border, transparent fill (secondary)
+ *   ghost   — text + tracked label, no border (tertiary / nav)
+ * Works on light and dark surfaces via `onDark`.
+ */
+function Button({
+  children,
+  variant = "solid",
+  size = "md",
+  onDark = false,
+  href,
+  style,
+  ...rest
+}) {
+  const pad = size === "lg" ? "16px 34px" : size === "sm" ? "9px 18px" : "13px 26px";
+  const fs = size === "sm" ? "0.8125rem" : "0.875rem";
+  const base = {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "10px",
+    fontFamily: "var(--font-body)",
+    fontWeight: 500,
+    fontSize: fs,
+    letterSpacing: "0.14em",
+    textTransform: "uppercase",
+    padding: pad,
+    borderRadius: "var(--radius-md)",
+    border: "1px solid transparent",
+    cursor: "pointer",
+    textDecoration: "none",
+    lineHeight: 1,
+    transition: "background-color .25s ease, color .25s ease, border-color .25s ease",
+    boxShadow: "none"
+  };
+  const variants = {
+    solid: {
+      background: "var(--accent)",
+      color: "var(--accent-contrast)",
+      borderColor: "var(--accent)"
+    },
+    outline: {
+      background: "transparent",
+      color: onDark ? "var(--white)" : "var(--text-strong)",
+      borderColor: "var(--accent)"
+    },
+    ghost: {
+      background: "transparent",
+      color: onDark ? "var(--white)" : "var(--text-strong)",
+      borderColor: "transparent",
+      padding: "6px 2px",
+      borderRadius: 0
+    }
+  };
+  const El = href ? "a" : "button";
+  return /*#__PURE__*/React.createElement(El, _extends({
+    href: href,
+    style: {
+      ...base,
+      ...variants[variant],
+      ...style
+    },
+    onMouseEnter: e => {
+      const t = e.currentTarget;
+      if (variant === "solid") t.style.background = "var(--accent-hover)";
+      if (variant === "outline") {
+        t.style.background = "var(--accent)";
+        t.style.color = "var(--accent-contrast)";
+      }
+      if (variant === "ghost") t.style.color = "var(--accent)";
+    },
+    onMouseLeave: e => {
+      const t = e.currentTarget;
+      Object.assign(t.style, variants[variant]);
+    }
+  }, rest), children);
+}
+Object.assign(__ds_scope, { Button });
+})(); } catch (e) { __ds_ns.__errors.push({ path: "components/core/Button.jsx", error: String((e && e.message) || e) }); }
+
+// components/core/Icon.jsx
+try { (() => {
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
+/**
+ * Thin-line icon set for TABLE. Stroke-based, inherits color via `currentColor`
+ * (set it to the champagne gold accent in use). Names match the brand pack's
+ * required UI icons plus a few navigational helpers.
+ */
+const PATHS = {
+  location: /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("path", {
+    d: "M12 21s-6.5-5.4-6.5-10.2A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.8C18.5 15.6 12 21 12 21Z"
+  }), /*#__PURE__*/React.createElement("circle", {
+    cx: "12",
+    cy: "10.5",
+    r: "2.4"
+  })),
+  hours: /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("circle", {
+    cx: "12",
+    cy: "12",
+    r: "8"
+  }), /*#__PURE__*/React.createElement("path", {
+    d: "M12 7.5V12l3 1.8"
+  })),
+  phone: /*#__PURE__*/React.createElement("path", {
+    d: "M6.5 4h3l1.5 4-2 1.4a11 11 0 0 0 5.6 5.6L16 13l4 1.5v3a1.5 1.5 0 0 1-1.6 1.5A14.5 14.5 0 0 1 5 6.6 1.5 1.5 0 0 1 6.5 4Z"
+  }),
+  instagram: /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("rect", {
+    x: "4",
+    y: "4",
+    width: "16",
+    height: "16",
+    rx: "4.5"
+  }), /*#__PURE__*/React.createElement("circle", {
+    cx: "12",
+    cy: "12",
+    r: "3.6"
+  }), /*#__PURE__*/React.createElement("circle", {
+    cx: "16.6",
+    cy: "7.4",
+    r: "0.9",
+    fill: "currentColor",
+    stroke: "none"
+  })),
+  reservation: /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("path", {
+    d: "M6 3v7a2 2 0 0 0 2 2h0V3M8 3v18M18 3c-1.6 0-2.5 1.8-2.5 4.5S16.4 12 18 12v9"
+  })),
+  arrow: /*#__PURE__*/React.createElement("path", {
+    d: "M4 12h15m-6-6 6 6-6 6"
+  }),
+  arrowDown: /*#__PURE__*/React.createElement("path", {
+    d: "M12 5v14m-6-6 6 6 6-6"
+  })
+};
+function Icon({
+  name,
+  size = 22,
+  stroke = 1.4,
+  style,
+  ...rest
+}) {
+  const glyph = PATHS[name] || PATHS.arrow;
+  return /*#__PURE__*/React.createElement("svg", _extends({
+    width: size,
+    height: size,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: stroke,
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    "aria-hidden": "true",
+    style: {
+      display: "block",
+      color: "var(--accent)",
+      ...style
+    }
+  }, rest), glyph);
+}
+Object.assign(__ds_scope, { Icon });
+})(); } catch (e) { __ds_ns.__errors.push({ path: "components/core/Icon.jsx", error: String((e && e.message) || e) }); }
+
+// components/core/ImagePlaceholder.jsx
+try { (() => {
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
+/**
+ * Labeled grey placeholder standing in for real photography during layout.
+ * Shows the brand rule "mark where a photo goes" instead of stock URLs.
+ */
+function ImagePlaceholder({
+  label = "FOTOGRAFIJA",
+  ratio = "4 / 3",
+  rounded = true,
+  style,
+  ...rest
+}) {
+  return /*#__PURE__*/React.createElement("div", _extends({
+    style: {
+      aspectRatio: ratio,
+      width: "100%",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      background: "repeating-linear-gradient(45deg, #e7e0d1 0 12px, #ece5d6 12px 24px)",
+      border: "1px solid var(--border-soft)",
+      borderRadius: rounded ? "var(--radius-md)" : 0,
+      color: "var(--text-muted)",
+      fontFamily: "var(--font-body)",
+      fontSize: "var(--fs-label)",
+      fontWeight: 600,
+      letterSpacing: "0.16em",
+      textTransform: "uppercase",
+      textAlign: "center",
+      padding: "16px",
+      ...style
+    }
+  }, rest), label);
+}
+Object.assign(__ds_scope, { ImagePlaceholder });
+})(); } catch (e) { __ds_ns.__errors.push({ path: "components/core/ImagePlaceholder.jsx", error: String((e && e.message) || e) }); }
+
+// components/core/InfoRow.jsx
+try { (() => {
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
+/**
+ * Icon + label + value row for practical info (location, hours, phone).
+ * The value may be a link. Icon sits in the champagne gold accent.
+ */
+function InfoRow({
+  icon,
+  label,
+  value,
+  href,
+  onDark = false,
+  style,
+  ...rest
+}) {
+  const labelColor = onDark ? "var(--text-on-dark-muted)" : "var(--text-muted)";
+  const valueColor = onDark ? "var(--white)" : "var(--text-strong)";
+  const value_el = href ? /*#__PURE__*/React.createElement("a", {
+    href: href,
+    style: {
+      color: valueColor,
+      textDecoration: "none"
+    }
+  }, value) : value;
+  return /*#__PURE__*/React.createElement("div", _extends({
+    style: {
+      display: "flex",
+      alignItems: "flex-start",
+      gap: "16px",
+      ...style
+    }
+  }, rest), /*#__PURE__*/React.createElement("span", {
+    style: {
+      flex: "none",
+      marginTop: "2px"
+    }
+  }, /*#__PURE__*/React.createElement(__ds_scope.Icon, {
+    name: icon,
+    size: 22
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: "3px"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontFamily: "var(--font-body)",
+      fontSize: "var(--fs-label)",
+      fontWeight: 600,
+      letterSpacing: "0.16em",
+      textTransform: "uppercase",
+      color: labelColor
+    }
+  }, label), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontFamily: "var(--font-body)",
+      fontSize: "var(--fs-body)",
+      color: valueColor,
+      lineHeight: 1.5
+    }
+  }, value_el)));
+}
+Object.assign(__ds_scope, { InfoRow });
+})(); } catch (e) { __ds_ns.__errors.push({ path: "components/core/InfoRow.jsx", error: String((e && e.message) || e) }); }
+
+// components/core/SectionLabel.jsx
+try { (() => {
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
+/**
+ * Tracked eyebrow label — the small gold uppercase text that sits above
+ * section titles ("MENI", "PRIČA", "KONTAKT"). Optional hairline flourish.
+ */
+function SectionLabel({
+  children,
+  onDark = false,
+  rule = true,
+  style,
+  ...rest
+}) {
+  return /*#__PURE__*/React.createElement("span", _extends({
+    style: {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "14px",
+      fontFamily: "var(--font-body)",
+      fontSize: "var(--fs-label)",
+      fontWeight: 600,
+      letterSpacing: "var(--ls-label)",
+      textTransform: "uppercase",
+      color: "var(--accent)",
+      ...style
+    }
+  }, rest), rule && /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true",
+    style: {
+      width: "34px",
+      height: "1px",
+      background: "var(--accent)",
+      opacity: 0.7
+    }
+  }), children);
+}
+Object.assign(__ds_scope, { SectionLabel });
+})(); } catch (e) { __ds_ns.__errors.push({ path: "components/core/SectionLabel.jsx", error: String((e && e.message) || e) }); }
+
+// components/menu/MenuItem.jsx
+try { (() => {
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
+/**
+ * A single menu line: dish name and price joined by a dotted leader, with an
+ * optional description underneath. Editorial layout, no card chrome.
+ */
+function MenuItem({
+  name,
+  price,
+  description,
+  onDark = false,
+  style,
+  ...rest
+}) {
+  const nameColor = onDark ? "var(--white)" : "var(--text-strong)";
+  const descColor = onDark ? "var(--text-on-dark-muted)" : "var(--text-muted)";
+  const leader = onDark ? "var(--border-on-dark)" : "var(--border-soft)";
+  return /*#__PURE__*/React.createElement("div", _extends({
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: "6px",
+      ...style
+    }
+  }, rest), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "baseline",
+      gap: "12px"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontFamily: "var(--font-display)",
+      fontSize: "1.5rem",
+      fontWeight: 500,
+      color: nameColor,
+      lineHeight: 1.1
+    }
+  }, name), /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true",
+    style: {
+      flex: 1,
+      borderBottom: `1px dotted ${leader}`,
+      transform: "translateY(-4px)"
+    }
+  }), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontFamily: "var(--font-body)",
+      fontSize: "1rem",
+      fontWeight: 500,
+      color: "var(--accent)",
+      whiteSpace: "nowrap"
+    }
+  }, price)), description && /*#__PURE__*/React.createElement("p", {
+    style: {
+      margin: 0,
+      fontFamily: "var(--font-body)",
+      fontSize: "var(--fs-small)",
+      lineHeight: 1.55,
+      color: descColor,
+      maxWidth: "52ch"
+    }
+  }, description));
+}
+Object.assign(__ds_scope, { MenuItem });
+})(); } catch (e) { __ds_ns.__errors.push({ path: "components/menu/MenuItem.jsx", error: String((e && e.message) || e) }); }
+
+// ui_kits/about/About.jsx
+try { (() => {
+const NAV = [["Priča", "#top"], ["Galerija", "#galerija"], ["Meni", "../menu/index.html"], ["Kontakt", "#kontakt"]];
+const H2 = {
+  fontFamily: "var(--font-display)",
+  fontWeight: 500,
+  fontSize: "var(--fs-display)",
+  lineHeight: 1.05,
+  letterSpacing: "-0.01em",
+  margin: 0
+};
+const P = {
+  fontFamily: "var(--font-body)",
+  fontSize: "var(--fs-body)",
+  lineHeight: 1.7,
+  color: "var(--text-body)",
+  maxWidth: "var(--prose-max)",
+  margin: 0
+};
+const WRAP = {
+  maxWidth: "var(--content-max)",
+  margin: "0 auto",
+  padding: "var(--section-pad-y) 40px"
+};
+function Header() {
+  return /*#__PURE__*/React.createElement("header", {
+    style: {
+      position: "sticky",
+      top: 0,
+      zIndex: 20,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      padding: "18px 40px",
+      background: "rgba(17,17,17,0.9)",
+      borderBottom: "1px solid var(--border-on-dark)",
+      backdropFilter: "saturate(120%)"
+    }
+  }, /*#__PURE__*/React.createElement("a", {
+    href: "../homepage/index.html",
+    style: {
+      fontFamily: "var(--font-display)",
+      fontWeight: 600,
+      fontSize: "1.75rem",
+      letterSpacing: "0.3em",
+      color: "var(--white)",
+      textDecoration: "none",
+      paddingLeft: "0.3em"
+    }
+  }, "TABLE"), /*#__PURE__*/React.createElement("nav", {
+    style: {
+      display: "flex",
+      gap: "34px",
+      alignItems: "center"
+    }
+  }, NAV.map(([label, href]) => /*#__PURE__*/React.createElement("a", {
+    key: label,
+    href: href,
+    style: {
+      fontFamily: "var(--font-body)",
+      fontSize: "0.8125rem",
+      fontWeight: 500,
+      letterSpacing: "0.16em",
+      textTransform: "uppercase",
+      color: "var(--text-on-dark-muted)",
+      textDecoration: "none"
+    }
+  }, label)), /*#__PURE__*/React.createElement(__ds_scope.Button, {
+    href: "#kontakt",
+    size: "sm"
+  }, "Rezervi\u0161i")));
+}
+
+/* 1. Get attention  ·  2. Identify the problem */
+function Hero() {
+  return /*#__PURE__*/React.createElement("section", {
+    id: "top",
+    style: {
+      background: "var(--obsidian)",
+      color: "var(--white)"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      ...WRAP,
+      display: "flex",
+      flexDirection: "column",
+      gap: "26px",
+      alignItems: "flex-start",
+      paddingTop: "120px",
+      paddingBottom: "100px"
+    }
+  }, /*#__PURE__*/React.createElement(__ds_scope.SectionLabel, null, "O nama"), /*#__PURE__*/React.createElement("h1", {
+    style: {
+      fontFamily: "var(--font-display)",
+      fontWeight: 500,
+      fontSize: "var(--fs-hero)",
+      lineHeight: 1.02,
+      letterSpacing: "-0.01em",
+      margin: 0,
+      maxWidth: "16ch"
+    }
+  }, "Restoran u koji u\u0111e\u0161 bez povoda"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      ...P,
+      color: "var(--text-on-dark-muted)",
+      fontSize: "var(--fs-lead)",
+      maxWidth: "52ch"
+    }
+  }, "Znate onaj ose\u0107aj kad ho\u0107ete nekoga da izvedete, a nemate kuda. Sve je ili prebu\u010Dno, ili prazno, ili ista pri\u010Da kao svuda. Tanjir stigne brzo, a zaboravi\u0161 ga jo\u0161 br\u017Ee.")));
+}
+
+/* 3. Provide the solution */
+function Solution() {
+  return /*#__PURE__*/React.createElement("section", {
+    style: {
+      background: "var(--ivory)"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      ...WRAP,
+      display: "grid",
+      gridTemplateColumns: "1fr 1fr",
+      gap: "64px",
+      alignItems: "center"
+    },
+    className: "two-col"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: "20px"
+    }
+  }, /*#__PURE__*/React.createElement(__ds_scope.SectionLabel, null, "Za\u0161to TABLE"), /*#__PURE__*/React.createElement("h2", {
+    style: {
+      ...H2,
+      color: "var(--text-strong)"
+    }
+  }, "Otvorili smo mesto koje nam je nedostajalo"), /*#__PURE__*/React.createElement("p", {
+    style: P
+  }, "TABLE smo napravili za sebe, a onda i za vas. Sala je mala, svetlo toplo, a konobar ima vremena da vam objasni \u0161ta jedete."), /*#__PURE__*/React.createElement("p", {
+    style: P
+  }, "Meni je kratak namerno. Radimo ono \u0161to stignemo da uradimo dobro i menjamo ga kad se sezona promeni. Testeninu i hleb pravimo sami, svako jutro.")), /*#__PURE__*/React.createElement(__ds_scope.ImagePlaceholder, {
+    label: "ENTERIJER \xB7 SALA UVE\u010CE",
+    ratio: "4 / 3"
+  })));
+}
+
+/* 4. Present credentials  ·  5. Show benefits */
+function Credentials() {
+  const facts = [["6 godina", "otvoreni na istoj adresi u Starom gradu"], ["1 meni", "koji menjamo četiri puta godišnje, uz sezonu"], ["14 stolova", "koliko sala prima, ni jedan više"]];
+  const benefits = ["Veče bez žurbe, u kojem razgovor traje duže od jela", "Namirnice s pijace, ne iz zamrzivača", "Vinska karta koju konobar zaista poznaje", "Mesto gde vas zapamte i drugi put"];
+  return /*#__PURE__*/React.createElement("section", {
+    style: {
+      background: "var(--white)"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: WRAP
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: "28px",
+      flexWrap: "wrap",
+      borderBottom: "1px solid var(--border-soft)",
+      paddingBottom: "48px",
+      marginBottom: "48px"
+    }
+  }, facts.map(([n, d]) => /*#__PURE__*/React.createElement("div", {
+    key: n,
+    style: {
+      flex: "1 1 240px",
+      display: "flex",
+      flexDirection: "column",
+      gap: "8px"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontFamily: "var(--font-display)",
+      fontWeight: 500,
+      fontSize: "2.75rem",
+      lineHeight: 1,
+      color: "var(--accent)"
+    }
+  }, n), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontFamily: "var(--font-body)",
+      fontSize: "var(--fs-small)",
+      color: "var(--text-muted)",
+      lineHeight: 1.5,
+      maxWidth: "26ch"
+    }
+  }, d)))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "grid",
+      gridTemplateColumns: "1fr 1fr",
+      gap: "48px"
+    },
+    className: "two-col"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: "16px"
+    }
+  }, /*#__PURE__*/React.createElement(__ds_scope.SectionLabel, null, "\u0160ta dobijate"), /*#__PURE__*/React.createElement("h2", {
+    style: {
+      ...H2,
+      color: "var(--text-strong)",
+      fontSize: "var(--fs-title)"
+    }
+  }, "Zbog \u010Dega se gosti vra\u0107aju")), /*#__PURE__*/React.createElement("ul", {
+    style: {
+      listStyle: "none",
+      margin: 0,
+      padding: 0,
+      display: "flex",
+      flexDirection: "column",
+      gap: "16px"
+    }
+  }, benefits.map(b => /*#__PURE__*/React.createElement("li", {
+    key: b,
+    style: {
+      display: "flex",
+      gap: "14px",
+      alignItems: "flex-start"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      flex: "none",
+      marginTop: "3px"
+    }
+  }, /*#__PURE__*/React.createElement(__ds_scope.Icon, {
+    name: "arrow",
+    size: 18
+  })), /*#__PURE__*/React.createElement("span", {
+    style: {
+      ...P,
+      maxWidth: "40ch"
+    }
+  }, b)))))));
+}
+
+/* 6. Social proof */
+function Proof() {
+  const quotes = [["Vodila sam poslovni ručak i klijent je tražio da opet dođemo. Retko se desi.", "Jelena M., Beograd"], ["Rižoto s vrganjima je razlog zbog kog se vraćam svake jeseni.", "Nikola P., Zemun"]];
+  return /*#__PURE__*/React.createElement("section", {
+    id: "galerija",
+    style: {
+      background: "var(--ivory)"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: WRAP
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: "12px",
+      marginBottom: "48px",
+      maxWidth: "48ch"
+    }
+  }, /*#__PURE__*/React.createElement(__ds_scope.SectionLabel, null, "Gosti"), /*#__PURE__*/React.createElement("h2", {
+    style: {
+      ...H2,
+      color: "var(--text-strong)"
+    }
+  }, "\u0160ta ka\u017Eu oni koji su ve\u0107 sedeli za stolom")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "grid",
+      gridTemplateColumns: "1fr 1fr",
+      gap: "24px",
+      marginBottom: "48px"
+    },
+    className: "two-col"
+  }, quotes.map(([q, who]) => /*#__PURE__*/React.createElement("figure", {
+    key: who,
+    style: {
+      margin: 0,
+      background: "var(--white)",
+      border: "1px solid var(--border-soft)",
+      borderRadius: "var(--radius-md)",
+      padding: "32px"
+    }
+  }, /*#__PURE__*/React.createElement("blockquote", {
+    style: {
+      margin: 0,
+      fontFamily: "var(--font-display)",
+      fontStyle: "italic",
+      fontSize: "1.5rem",
+      lineHeight: 1.35,
+      color: "var(--text-strong)"
+    }
+  }, "\u201C", q, "\u201D"), /*#__PURE__*/React.createElement("figcaption", {
+    style: {
+      marginTop: "18px",
+      fontFamily: "var(--font-body)",
+      fontSize: "var(--fs-small)",
+      letterSpacing: "0.12em",
+      textTransform: "uppercase",
+      color: "var(--accent)"
+    }
+  }, who)))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "grid",
+      gridTemplateColumns: "repeat(3, 1fr)",
+      gap: "20px"
+    },
+    className: "gallery-grid"
+  }, /*#__PURE__*/React.createElement(__ds_scope.ImagePlaceholder, {
+    label: "POTPISNO JELO",
+    ratio: "1 / 1"
+  }), /*#__PURE__*/React.createElement(__ds_scope.ImagePlaceholder, {
+    label: "DETALJ STOLA",
+    ratio: "1 / 1"
+  }), /*#__PURE__*/React.createElement(__ds_scope.ImagePlaceholder, {
+    label: "ATMOSFERA UVE\u010CE",
+    ratio: "1 / 1"
+  }))));
+}
+
+/* 7. Offer  ·  8. Scarcity  ·  9. Guarantee */
+function Offer() {
+  return /*#__PURE__*/React.createElement("section", {
+    style: {
+      background: "var(--obsidian)",
+      color: "var(--white)"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      ...WRAP,
+      display: "grid",
+      gridTemplateColumns: "1fr 1fr",
+      gap: "64px",
+      alignItems: "center"
+    },
+    className: "two-col"
+  }, /*#__PURE__*/React.createElement(__ds_scope.ImagePlaceholder, {
+    label: "DEGUSTACIONI MENI",
+    ratio: "4 / 5"
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: "20px"
+    }
+  }, /*#__PURE__*/React.createElement(__ds_scope.SectionLabel, null, "Poziv"), /*#__PURE__*/React.createElement("h2", {
+    style: H2
+  }, "Degustaciono ve\u010De, jednom nedeljno"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      ...P,
+      color: "var(--text-on-dark-muted)"
+    }
+  }, "Petkom postavljamo pet jela koja te ve\u010Deri idu uz izabrana vina. Kuvar objasni svaki tanjir za stolom. Sala prima 14 stolova, pa mesta popune brzo."), /*#__PURE__*/React.createElement("p", {
+    style: {
+      ...P,
+      color: "var(--text-on-dark-muted)"
+    }
+  }, "Ako vam ne\u0161to ne prija, recite nam jo\u0161 te ve\u010Deri i zameni\u0107emo jelo ili skinuti ga s ra\u010Duna. Ho\u0107emo da odete zadovoljni."), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: "16px",
+      flexWrap: "wrap",
+      marginTop: "8px"
+    }
+  }, /*#__PURE__*/React.createElement(__ds_scope.Button, {
+    href: "#kontakt"
+  }, "Rezervi\u0161i sto"), /*#__PURE__*/React.createElement(__ds_scope.Button, {
+    href: "../homepage/index.html#meni",
+    variant: "outline",
+    onDark: true
+  }, "Pogledaj meni")))));
+}
+
+/* 10. Call to action  ·  11. Warning  ·  12. Reminder */
+function Contact() {
+  return /*#__PURE__*/React.createElement("section", {
+    id: "kontakt",
+    style: {
+      background: "var(--ivory)"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      ...WRAP,
+      display: "grid",
+      gridTemplateColumns: "1fr 1fr",
+      gap: "64px",
+      alignItems: "center"
+    },
+    className: "two-col"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: "24px"
+    }
+  }, /*#__PURE__*/React.createElement(__ds_scope.SectionLabel, null, "Rezervacije"), /*#__PURE__*/React.createElement("h2", {
+    style: {
+      ...H2,
+      color: "var(--text-strong)"
+    }
+  }, "Svratite, ali javite se ranije"), /*#__PURE__*/React.createElement("p", {
+    style: P
+  }, "Vikendom se stolovi popune nekoliko dana unapred. Ako planirate petak ili subotu, pozovite na vreme, da ne biste ostali bez mesta."), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: "22px"
+    }
+  }, /*#__PURE__*/React.createElement(__ds_scope.InfoRow, {
+    icon: "location",
+    label: "Lokacija",
+    value: "Kralja Petra 12, Stari grad, Beograd"
+  }), /*#__PURE__*/React.createElement(__ds_scope.InfoRow, {
+    icon: "hours",
+    label: "Radno vreme",
+    value: "Utorak \u2013 nedelja \xB7 18\u201324h \xB7 ponedeljkom ne radimo"
+  }), /*#__PURE__*/React.createElement(__ds_scope.InfoRow, {
+    icon: "phone",
+    label: "Telefon",
+    value: "+381 11 3285 100",
+    href: "tel:+381113285100"
+  }), /*#__PURE__*/React.createElement(__ds_scope.InfoRow, {
+    icon: "instagram",
+    label: "Instagram",
+    value: "@table.beograd",
+    href: "https://instagram.com/table.beograd"
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: "16px",
+      flexWrap: "wrap"
+    }
+  }, /*#__PURE__*/React.createElement(__ds_scope.Button, {
+    href: "tel:+381113285100"
+  }, "Pozovi za rezervaciju")), /*#__PURE__*/React.createElement("p", {
+    style: {
+      ...P,
+      fontSize: "var(--fs-small)",
+      color: "var(--text-muted)"
+    }
+  }, "Sto vas \u010Deka. Do\u0111ite gladni i bez \u017Eurbe, ostalo je na nama.")), /*#__PURE__*/React.createElement(__ds_scope.ImagePlaceholder, {
+    label: "MAPA \xB7 LOKACIJA RESTORANA",
+    ratio: "4 / 3"
+  })));
+}
+function Footer() {
+  return /*#__PURE__*/React.createElement("footer", {
+    style: {
+      background: "var(--obsidian-soft)",
+      color: "var(--text-on-dark-muted)",
+      borderTop: "1px solid var(--border-on-dark)"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      maxWidth: "var(--content-max)",
+      margin: "0 auto",
+      padding: "56px 40px",
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      flexWrap: "wrap",
+      gap: "24px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: "4px"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontFamily: "var(--font-display)",
+      fontWeight: 600,
+      fontSize: "1.5rem",
+      letterSpacing: "0.3em",
+      color: "var(--white)",
+      paddingLeft: "0.3em"
+    }
+  }, "TABLE"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: "var(--fs-label)",
+      letterSpacing: "0.32em",
+      textTransform: "uppercase"
+    }
+  }, "Restaurant \xB7 Belgrade")), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: "var(--fs-small)"
+    }
+  }, "\xA9 ", new Date().getFullYear(), " TABLE Restaurant. Sva prava zadr\u017Eana.")));
+}
+function About() {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: "var(--ivory)",
+      fontFamily: "var(--font-body)"
+    }
+  }, /*#__PURE__*/React.createElement("style", null, `
+        .about a:hover{color:var(--accent)!important}
+        @media (max-width:768px){
+          .two-col{grid-template-columns:1fr!important;gap:36px!important}
+          .gallery-grid{grid-template-columns:1fr!important}
+          header nav{gap:16px!important}
+        }
+      `), /*#__PURE__*/React.createElement("div", {
+    className: "about"
+  }, /*#__PURE__*/React.createElement(Header, null), /*#__PURE__*/React.createElement(Hero, null), /*#__PURE__*/React.createElement(Solution, null), /*#__PURE__*/React.createElement(Credentials, null), /*#__PURE__*/React.createElement(Proof, null), /*#__PURE__*/React.createElement(Offer, null), /*#__PURE__*/React.createElement(Contact, null), /*#__PURE__*/React.createElement(Footer, null)));
+}
+Object.assign(__ds_scope, { About });
+})(); } catch (e) { __ds_ns.__errors.push({ path: "ui_kits/about/About.jsx", error: String((e && e.message) || e) }); }
+
+// ui_kits/homepage/Home.jsx
+try { (() => {
+const NAV = [["O nama", "../about/index.html"], ["Galerija", "#galerija"], ["Meni", "../menu/index.html"], ["Kontakt", "#kontakt"]];
+const MENU = {
+  "Za deljenje": [["Tartar biftek", "2150,00", "Sa tartufima i parmezanom uz hrskavi nocciolato."], ["Buratta", "1250,00", "Sa čeri paradajzom i domaćim pestom."], ["Grilovani koziji sir", "1250,00", "Sa džemom od šumskog voća i orašastim plodovima."]],
+  "Paste i rižota": [["Linguine Carbonara", "1250,00", "Sa guanciale slaninom i pecorino sirom."], ["Tagliatelle Bolognese", "1350,00", "Sporo kuvani ragu od osso buca."], ["Rižoto sa gamborima", "1550,00", "Sa sušenim paradajzom, bosiljkom i parmezanom."]],
+  "Meso": [["Asado Negro", "2800,00", "Sporo kuvani osso buco sa domaćom testeninom i espumom od sira."], ["Biftek", "3050,00", "Uz demiglas sos sa tartufima."], ["Tarkari jagnjetina", "2650,00", "Sporo pečena jagnjetina u aromatičnim začinima."]],
+  "Deserti": [["Marquesa", "850,00", "Teksture tamne čokolade, šumsko voće i kafa praline."], ["Palo Santo", "850,00", "Citrusni mus sa sladoledom od vanile i penom od kamilice."], ["Tiramisu", "690,00", "Po tradicionalnoj italijanskoj recepturi."]]
+};
+function Header() {
+  return /*#__PURE__*/React.createElement("header", {
+    style: {
+      position: "sticky",
+      top: 0,
+      zIndex: 20,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      padding: "18px 40px",
+      background: "rgba(17,17,17,0.9)",
+      borderBottom: "1px solid var(--border-on-dark)",
+      backdropFilter: "saturate(120%)"
+    }
+  }, /*#__PURE__*/React.createElement("a", {
+    href: "#top",
+    style: {
+      fontFamily: "var(--font-display)",
+      fontWeight: 600,
+      fontSize: "1.75rem",
+      letterSpacing: "0.3em",
+      color: "var(--white)",
+      textDecoration: "none",
+      paddingLeft: "0.3em"
+    }
+  }, "TABLE"), /*#__PURE__*/React.createElement("nav", {
+    style: {
+      display: "flex",
+      gap: "34px",
+      alignItems: "center"
+    }
+  }, NAV.map(([label, href]) => /*#__PURE__*/React.createElement("a", {
+    key: href,
+    href: href,
+    style: {
+      fontFamily: "var(--font-body)",
+      fontSize: "0.8125rem",
+      fontWeight: 500,
+      letterSpacing: "0.16em",
+      textTransform: "uppercase",
+      color: "var(--text-on-dark-muted)",
+      textDecoration: "none"
+    }
+  }, label)), /*#__PURE__*/React.createElement(__ds_scope.Button, {
+    href: "#kontakt",
+    size: "sm"
+  }, "Rezervi\u0161i")));
+}
+function Hero() {
+  return /*#__PURE__*/React.createElement("section", {
+    id: "top",
+    style: {
+      position: "relative",
+      background: "var(--obsidian)",
+      color: "var(--white)",
+      overflow: "hidden"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: "absolute",
+      inset: 0,
+      opacity: 0.5
+    }
+  }, /*#__PURE__*/React.createElement(__ds_scope.ImagePlaceholder, {
+    label: "",
+    ratio: "auto",
+    rounded: false,
+    style: {
+      height: "100%",
+      background: "repeating-linear-gradient(45deg,#191817 0 14px,#141312 14px 28px)",
+      border: "none",
+      color: "#4a463f"
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: "relative",
+      maxWidth: "var(--content-max)",
+      margin: "0 auto",
+      padding: "150px 40px 130px",
+      display: "flex",
+      flexDirection: "column",
+      gap: "26px",
+      alignItems: "flex-start"
+    }
+  }, /*#__PURE__*/React.createElement(__ds_scope.SectionLabel, null, "Restoran \xB7 Beograd"), /*#__PURE__*/React.createElement("h1", {
+    style: {
+      fontFamily: "var(--font-display)",
+      fontWeight: 500,
+      fontSize: "var(--fs-hero)",
+      lineHeight: 1.02,
+      letterSpacing: "-0.01em",
+      margin: 0,
+      maxWidth: "14ch"
+    }
+  }, "Svako ve\u010De", /*#__PURE__*/React.createElement("br", null), "postane se\u0107anje"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontFamily: "var(--font-body)",
+      fontSize: "var(--fs-lead)",
+      lineHeight: 1.6,
+      color: "var(--text-on-dark-muted)",
+      maxWidth: "48ch",
+      margin: 0
+    }
+  }, "Kuvamo sezonski, biramo dobre namirnice i postavljamo sto onako kako bismo ga postavili za svoje. Do\u0111ite na ve\u010Deru, poslovni ru\u010Dak ili proslavu."), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: "16px",
+      flexWrap: "wrap",
+      marginTop: "8px"
+    }
+  }, /*#__PURE__*/React.createElement(__ds_scope.Button, {
+    href: "#meni"
+  }, "Pogledaj meni"), /*#__PURE__*/React.createElement(__ds_scope.Button, {
+    href: "#kontakt",
+    variant: "outline",
+    onDark: true
+  }, "Rezervi\u0161i sto"))));
+}
+function Story() {
+  return /*#__PURE__*/React.createElement("section", {
+    id: "prica",
+    style: {
+      background: "var(--ivory)"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      maxWidth: "var(--content-max)",
+      margin: "0 auto",
+      padding: "var(--section-pad-y) 40px",
+      display: "grid",
+      gridTemplateColumns: "1fr 1fr",
+      gap: "64px",
+      alignItems: "center"
+    },
+    className: "two-col"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: "20px"
+    }
+  }, /*#__PURE__*/React.createElement(__ds_scope.SectionLabel, null, "Na\u0161a pri\u010Da"), /*#__PURE__*/React.createElement("h2", {
+    style: {
+      fontFamily: "var(--font-display)",
+      fontWeight: 500,
+      fontSize: "var(--fs-display)",
+      lineHeight: 1.05,
+      letterSpacing: "-0.01em",
+      margin: 0,
+      color: "var(--text-strong)"
+    }
+  }, "Mesto koje smo hteli da imamo u kom\u0161iluku"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontFamily: "var(--font-body)",
+      fontSize: "var(--fs-body)",
+      lineHeight: 1.7,
+      color: "var(--text-body)",
+      maxWidth: "var(--prose-max)",
+      margin: 0
+    }
+  }, "TABLE smo otvorili jer nam je nedostajao restoran u koji mo\u017Ee\u0161 da u\u0111e\u0161 bez povoda. Gde te poslu\u017Ee bez \u017Eurbe, a hrana ima ukus koji prepozna\u0161."), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontFamily: "var(--font-body)",
+      fontSize: "var(--fs-body)",
+      lineHeight: 1.7,
+      color: "var(--text-body)",
+      maxWidth: "var(--prose-max)",
+      margin: 0
+    }
+  }, "Meni je kratak namerno. Radimo ono \u0161to stignemo da uradimo dobro, a menjamo ga kad se sezona promeni. Testeninu i hleb pravimo sami, ujutru.")), /*#__PURE__*/React.createElement(__ds_scope.ImagePlaceholder, {
+    label: "\u0160EF U KUHINJI (4:3)",
+    ratio: "4 / 3"
+  })));
+}
+function Gallery() {
+  const tiles = [["ENTERIJER · SALA", "3 / 4"], ["POTPISNO JELO", "1 / 1"], ["DETALJ STOLA", "1 / 1"], ["ATMOSFERA UVEČE", "3 / 4"]];
+  return /*#__PURE__*/React.createElement("section", {
+    id: "galerija",
+    style: {
+      background: "var(--white)"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      maxWidth: "var(--content-max)",
+      margin: "0 auto",
+      padding: "var(--section-pad-y) 40px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: "12px",
+      marginBottom: "48px",
+      maxWidth: "52ch"
+    }
+  }, /*#__PURE__*/React.createElement(__ds_scope.SectionLabel, null, "Galerija"), /*#__PURE__*/React.createElement("h2", {
+    style: {
+      fontFamily: "var(--font-display)",
+      fontWeight: 500,
+      fontSize: "var(--fs-display)",
+      lineHeight: 1.05,
+      margin: 0,
+      color: "var(--text-strong)"
+    }
+  }, "Kako izgleda ve\u010De kod nas")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "grid",
+      gridTemplateColumns: "repeat(4, 1fr)",
+      gap: "20px",
+      alignItems: "start"
+    },
+    className: "gallery-grid"
+  }, tiles.map(([label, ratio], i) => /*#__PURE__*/React.createElement(__ds_scope.ImagePlaceholder, {
+    key: i,
+    label: label,
+    ratio: ratio,
+    style: {
+      marginTop: i % 2 ? "32px" : 0
+    }
+  })))));
+}
+function Menu() {
+  const [cat, setCat] = React.useState("Predjela");
+  return /*#__PURE__*/React.createElement("section", {
+    id: "meni",
+    style: {
+      background: "var(--obsidian)",
+      color: "var(--white)"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      maxWidth: "var(--content-max)",
+      margin: "0 auto",
+      padding: "var(--section-pad-y) 40px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "flex-end",
+      flexWrap: "wrap",
+      gap: "24px",
+      marginBottom: "48px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: "12px"
+    }
+  }, /*#__PURE__*/React.createElement(__ds_scope.SectionLabel, null, "Meni"), /*#__PURE__*/React.createElement("h2", {
+    style: {
+      fontFamily: "var(--font-display)",
+      fontWeight: 500,
+      fontSize: "var(--fs-display)",
+      lineHeight: 1.05,
+      margin: 0
+    }
+  }, "Izbor iz sezonskog menija")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: "8px"
+    }
+  }, Object.keys(MENU).map(c => /*#__PURE__*/React.createElement("button", {
+    key: c,
+    onClick: () => setCat(c),
+    style: {
+      fontFamily: "var(--font-body)",
+      fontSize: "0.8125rem",
+      fontWeight: 500,
+      letterSpacing: "0.12em",
+      textTransform: "uppercase",
+      cursor: "pointer",
+      padding: "10px 18px",
+      borderRadius: "var(--radius-md)",
+      border: `1px solid ${cat === c ? "var(--accent)" : "var(--border-on-dark)"}`,
+      background: cat === c ? "var(--accent)" : "transparent",
+      color: cat === c ? "var(--accent-contrast)" : "var(--text-on-dark-muted)",
+      transition: "all .2s ease"
+    }
+  }, c)))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: "30px",
+      maxWidth: "760px"
+    }
+  }, MENU[cat].map(([name, price, desc]) => /*#__PURE__*/React.createElement(__ds_scope.MenuItem, {
+    key: name,
+    onDark: true,
+    name: name,
+    price: price,
+    description: desc
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: "48px",
+      display: "flex",
+      alignItems: "center",
+      gap: "24px",
+      flexWrap: "wrap"
+    }
+  }, /*#__PURE__*/React.createElement(__ds_scope.Button, {
+    href: "../menu/index.html",
+    variant: "outline",
+    onDark: true
+  }, "Ceo meni"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontFamily: "var(--font-body)",
+      fontSize: "var(--fs-small)",
+      color: "var(--text-on-dark-muted)"
+    }
+  }, "Vinsku kartu dobijate za stolom. Za alergene pitajte konobara."))));
+}
+function Contact() {
+  return /*#__PURE__*/React.createElement("section", {
+    id: "kontakt",
+    style: {
+      background: "var(--ivory)"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      maxWidth: "var(--content-max)",
+      margin: "0 auto",
+      padding: "var(--section-pad-y) 40px",
+      display: "grid",
+      gridTemplateColumns: "1fr 1fr",
+      gap: "64px",
+      alignItems: "center"
+    },
+    className: "two-col"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: "28px"
+    }
+  }, /*#__PURE__*/React.createElement(__ds_scope.SectionLabel, null, "Kontakt i rezervacije"), /*#__PURE__*/React.createElement("h2", {
+    style: {
+      fontFamily: "var(--font-display)",
+      fontWeight: 500,
+      fontSize: "var(--fs-display)",
+      lineHeight: 1.05,
+      margin: 0,
+      color: "var(--text-strong)"
+    }
+  }, "Svratite ili nas pozovite"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: "22px"
+    }
+  }, /*#__PURE__*/React.createElement(__ds_scope.InfoRow, {
+    icon: "location",
+    label: "Lokacija",
+    value: "Kralja Petra 12, Stari grad, Beograd"
+  }), /*#__PURE__*/React.createElement(__ds_scope.InfoRow, {
+    icon: "hours",
+    label: "Radno vreme",
+    value: "Utorak \u2013 nedelja \xB7 18\u201324h \xB7 ponedeljkom ne radimo"
+  }), /*#__PURE__*/React.createElement(__ds_scope.InfoRow, {
+    icon: "phone",
+    label: "Telefon",
+    value: "+381 11 3285 100",
+    href: "tel:+381113285100"
+  }), /*#__PURE__*/React.createElement(__ds_scope.InfoRow, {
+    icon: "instagram",
+    label: "Instagram",
+    value: "@table.beograd",
+    href: "https://instagram.com/table.beograd"
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: "16px",
+      flexWrap: "wrap",
+      marginTop: "4px"
+    }
+  }, /*#__PURE__*/React.createElement(__ds_scope.Button, {
+    href: "tel:+381113285100"
+  }, "Pozovi za rezervaciju"), /*#__PURE__*/React.createElement(__ds_scope.Button, {
+    href: "https://instagram.com/table.beograd",
+    variant: "outline"
+  }, "Prati na Instagramu"))), /*#__PURE__*/React.createElement(__ds_scope.ImagePlaceholder, {
+    label: "MAPA \xB7 LOKACIJA RESTORANA",
+    ratio: "4 / 3"
+  })));
+}
+function Footer() {
+  return /*#__PURE__*/React.createElement("footer", {
+    style: {
+      background: "var(--obsidian-soft)",
+      color: "var(--text-on-dark-muted)",
+      borderTop: "1px solid var(--border-on-dark)"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      maxWidth: "var(--content-max)",
+      margin: "0 auto",
+      padding: "56px 40px",
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      flexWrap: "wrap",
+      gap: "24px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: "4px"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontFamily: "var(--font-display)",
+      fontWeight: 600,
+      fontSize: "1.5rem",
+      letterSpacing: "0.3em",
+      color: "var(--white)",
+      paddingLeft: "0.3em"
+    }
+  }, "TABLE"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: "var(--fs-label)",
+      letterSpacing: "0.32em",
+      textTransform: "uppercase"
+    }
+  }, "Restaurant \xB7 Belgrade")), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: "var(--fs-small)"
+    }
+  }, "\xA9 ", new Date().getFullYear(), " TABLE Restaurant. Sva prava zadr\u017Eana.")));
+}
+function Home() {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: "var(--ivory)",
+      fontFamily: "var(--font-body)"
+    }
+  }, /*#__PURE__*/React.createElement("style", null, `
+        .home a:hover{color:var(--accent)!important}
+        @media (max-width:768px){
+          .two-col{grid-template-columns:1fr!important;gap:36px!important}
+          .gallery-grid{grid-template-columns:repeat(2,1fr)!important}
+          .gallery-grid > *{margin-top:0!important}
+          header nav{gap:16px!important}
+        }
+      `), /*#__PURE__*/React.createElement("div", {
+    className: "home"
+  }, /*#__PURE__*/React.createElement(Header, null), /*#__PURE__*/React.createElement(Hero, null), /*#__PURE__*/React.createElement(Story, null), /*#__PURE__*/React.createElement(Gallery, null), /*#__PURE__*/React.createElement(Menu, null), /*#__PURE__*/React.createElement(Contact, null), /*#__PURE__*/React.createElement(Footer, null)));
+}
+Object.assign(__ds_scope, { Home });
+})(); } catch (e) { __ds_ns.__errors.push({ path: "ui_kits/homepage/Home.jsx", error: String((e && e.message) || e) }); }
+
+// ui_kits/menu/menuData.js
+try { (() => {
+// TABLE — real menu (from the restaurant's May menu screens).
+// Prices in RSD, formatted as on the printed menu ("550,00").
+const MENU_CATEGORIES = [{
+  name: "To share",
+  items: [{
+    name: "Venecuelanski štapići Tequeños",
+    price: "550,00",
+    desc: "Punjeni sirom, uz papelon sos."
+  }, {
+    name: "Taco sa piletinom",
+    price: "750,00",
+    desc: "Sa gvakamolijem, ajsberg salatom i ajoli sosom."
+  }, {
+    name: "Taco sa junetinom",
+    price: "850,00",
+    desc: "Sa čedar sirom, ajsberg salatom i čili dresingom."
+  }, {
+    name: "Vege tart",
+    price: "810,00",
+    desc: "Grilovani patlidžan i tikvice sa bukovačom na kajmaku."
+  }, {
+    name: "Grilovani koziji sir",
+    price: "1250,00",
+    desc: "Sa džemom od šumskog voća i orašastim plodovima."
+  }, {
+    name: "Buratta",
+    price: "1250,00",
+    desc: "Sa čeri paradajzom i domaćim pestom."
+  }, {
+    name: "Tartar biftek",
+    price: "2150,00",
+    desc: "Sa tartufima i parmezanom uz hrskavi nocciolato."
+  }, {
+    name: "Ukusi Italije „Formaggi“",
+    price: "2680,00",
+    desc: "Selekcija sireva."
+  }, {
+    name: "Ukusi Italije „Salumi“",
+    price: "3200,00",
+    desc: "Selekcija italijanskih delikatesa."
+  }]
+}, {
+  name: "Doručak",
+  items: [{
+    name: "Kajgana na puteru",
+    price: "550,00",
+    desc: "3 jaja sa panom i miksom zelenih salata."
+  }, {
+    name: "Omlet po izboru",
+    price: "550,00",
+    desc: "3 jaja sa panom i miksom zelenih salata."
+  }, {
+    name: "Jaja na oko",
+    price: "550,00",
+    desc: "3 jaja sa panom i miksom zelenih salata."
+  }, {
+    name: "Kremasta jaja Mojo Trujillano",
+    price: "550,00",
+    desc: "3 jaja sa pečurkama i paprikom."
+  }, {
+    name: "Kremasta jaja Perico",
+    price: "550,00",
+    desc: "3 jaja sa paradajzom i crnim lukom."
+  }, {
+    name: "Avokado tost",
+    price: "950,00",
+    desc: "Sa gvakamolijem, kozijim sirom, jajima i bebi spanaćem."
+  }, {
+    name: "Benedict sa pršutom",
+    price: "1150,00",
+    desc: "Tostirani brioš, bebi spanać, pršuta, poširana jaja, holandez sos."
+  }, {
+    name: "Benedict sa lososom",
+    price: "1530,00",
+    desc: "Tostirani brioš, bebi spanać, dimljeni losos, poširana jaja, holandez sos."
+  }, {
+    name: "Dodaci uz doručak",
+    price: "150,00",
+    desc: "Šunka, sir, povrće."
+  }]
+}, {
+  name: "Obrok salate",
+  items: [{
+    name: "Zeleni miks",
+    price: "650,00",
+    desc: "Lolo roso, lolo bianco, rukola i dresing."
+  }, {
+    name: "Salata sa piletinom",
+    price: "1350,00",
+    desc: "Hrskava romana salata, dresing i parmezan."
+  }, {
+    name: "Salata sa bukovačom",
+    price: "1350,00",
+    desc: "Stracciatella, urme, bebi spanać i mikro bosiljak."
+  }, {
+    name: "Valdorf salata sa biftekom",
+    price: "1800,00",
+    desc: "Ajsberg, jogurt dresing, orašasti plodovi."
+  }]
+}, {
+  name: "Potaži",
+  items: [{
+    name: "Vellutata di pomodoro",
+    price: "850,00",
+    desc: "Sa parmezanom, krutonima i kokosovim mlekom."
+  }, {
+    name: "Vellutata di porri e patate",
+    price: "850,00",
+    desc: "Sa parmezanom, krutonima i kokosovim mlekom."
+  }]
+}, {
+  name: "Paste i rižota",
+  items: [{
+    name: "Linguine Carbonara",
+    price: "1250,00",
+    desc: "Sa guanciale slaninom i pecorino sirom."
+  }, {
+    name: "Tagliatelle Bolognese",
+    price: "1350,00",
+    desc: "Sporo kuvani ragu od osso buca."
+  }, {
+    name: "Pasta sa lososom",
+    price: "1450,00",
+    desc: "U krem sosu sa tikvicama i spanaćem."
+  }, {
+    name: "Rižoto sa povrćem",
+    price: "1150,00",
+    desc: "U kremi od spanaća i parmezana."
+  }, {
+    name: "Rižoto sa gamborima",
+    price: "1550,00",
+    desc: "Sa sušenim paradajzom, bosiljkom i parmezanom."
+  }]
+}, {
+  name: "Meso",
+  items: [{
+    name: "Asado Negro",
+    price: "2800,00",
+    desc: "Sporo kuvani osso buco sa domaćom testeninom i espumom od sira."
+  }, {
+    name: "Svinjska rebra",
+    price: "2490,00",
+    desc: "Glazirana u demiglas sosu uz frico friulano."
+  }, {
+    name: "Tarkari jagnjetina",
+    price: "2650,00",
+    desc: "Sporo pečena jagnjetina u aromatičnim začinima."
+  }, {
+    name: "Angus cheeseburger",
+    price: "1850,00",
+    desc: "Sa domaćim briošem od batata."
+  }, {
+    name: "Biftek",
+    price: "3050,00",
+    desc: "Uz demiglas sos sa tartufima."
+  }, {
+    name: "Ramstek",
+    price: "2250,00",
+    desc: "Uz demiglas sos sa tartufima."
+  }, {
+    name: "Coco Limunčelo",
+    price: "1650,00",
+    desc: "Pileći file u sosu od kokosa i limuna."
+  }]
+}, {
+  name: "Dry age",
+  note: "Cena je po 100 g.",
+  items: [{
+    name: "Rib-eye",
+    price: "990,00",
+    desc: "100 g"
+  }, {
+    name: "Shortloin (T-Bone)",
+    price: "990,00",
+    desc: "100 g"
+  }, {
+    name: "Sirloin ramstek",
+    price: "990,00",
+    desc: "100 g"
+  }, {
+    name: "Tomahawk",
+    price: "1200,00",
+    desc: "100 g"
+  }]
+}, {
+  name: "Riba i plodovi mora",
+  items: [{
+    name: "Vuelve a la vida",
+    price: "2600,00",
+    desc: "Ceviche od svežih morskih plodova."
+  }, {
+    name: "Losos",
+    price: "2810,00",
+    desc: "Sa pireom od karfiola i blagim biljnim sosom."
+  }, {
+    name: "File brancina",
+    price: "2200,00",
+    desc: "Sa marinadom i mikro koprivom."
+  }, {
+    name: "Tuna steak",
+    price: "2870,00",
+    desc: "Sa čeri paradajzom, kaprom i mladom šparglom."
+  }]
+}, {
+  name: "Prilozi",
+  items: [{
+    name: "Pečeni domaći krompir",
+    price: "300,00"
+  }, {
+    name: "Pomfrit",
+    price: "300,00"
+  }, {
+    name: "Pire krompir",
+    price: "300,00"
+  }, {
+    name: "Sotirano povrće",
+    price: "500,00"
+  }, {
+    name: "Njoke 4 vrste sira",
+    price: "790,00"
+  }]
+}, {
+  name: "Deserti",
+  items: [{
+    name: "Arroz con leche",
+    price: "690,00",
+    desc: "Slatki pirinač u mleku."
+  }, {
+    name: "Palo Santo",
+    price: "850,00",
+    desc: "Citrusni mus sa sladoledom od vanile i penom od kamilice."
+  }, {
+    name: "Marquesa",
+    price: "850,00",
+    desc: "Teksture tamne čokolade, šumsko voće i kafa praline."
+  }, {
+    name: "Tiramisu",
+    price: "690,00",
+    desc: "Po tradicionalnoj italijanskoj recepturi."
+  }]
+}];
+Object.assign(__ds_scope, { MENU_CATEGORIES });
+})(); } catch (e) { __ds_ns.__errors.push({ path: "ui_kits/menu/menuData.js", error: String((e && e.message) || e) }); }
+
+// ui_kits/menu/Menu.jsx
+try { (() => {
+const NAV = [["Priča", "../about/index.html"], ["Meni", "#meni"], ["Kontakt", "../homepage/index.html#kontakt"]];
+function Header() {
+  return /*#__PURE__*/React.createElement("header", {
+    style: {
+      position: "sticky",
+      top: 0,
+      zIndex: 20,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      padding: "18px 40px",
+      background: "rgba(17,17,17,0.9)",
+      borderBottom: "1px solid var(--border-on-dark)",
+      backdropFilter: "saturate(120%)"
+    }
+  }, /*#__PURE__*/React.createElement("a", {
+    href: "../homepage/index.html",
+    style: {
+      fontFamily: "var(--font-display)",
+      fontWeight: 600,
+      fontSize: "1.75rem",
+      letterSpacing: "0.3em",
+      color: "var(--white)",
+      textDecoration: "none",
+      paddingLeft: "0.3em"
+    }
+  }, "TABLE"), /*#__PURE__*/React.createElement("nav", {
+    style: {
+      display: "flex",
+      gap: "34px",
+      alignItems: "center"
+    }
+  }, NAV.map(([label, href]) => /*#__PURE__*/React.createElement("a", {
+    key: label,
+    href: href,
+    style: {
+      fontFamily: "var(--font-body)",
+      fontSize: "0.8125rem",
+      fontWeight: 500,
+      letterSpacing: "0.16em",
+      textTransform: "uppercase",
+      color: "var(--text-on-dark-muted)",
+      textDecoration: "none"
+    }
+  }, label)), /*#__PURE__*/React.createElement(__ds_scope.Button, {
+    href: "../homepage/index.html#kontakt",
+    size: "sm"
+  }, "Rezervi\u0161i")));
+}
+function Menu() {
+  const [active, setActive] = React.useState(__ds_scope.MENU_CATEGORIES[0].name);
+  const jump = name => {
+    setActive(name);
+    const el = document.getElementById("cat-" + name);
+    if (el) window.scrollTo({
+      top: el.getBoundingClientRect().top + window.scrollY - 90,
+      behavior: "smooth"
+    });
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: "var(--obsidian)",
+      color: "var(--white)",
+      fontFamily: "var(--font-body)",
+      minHeight: "100vh"
+    }
+  }, /*#__PURE__*/React.createElement("style", null, `
+        .menu a:hover{color:var(--accent)!important}
+        @media (max-width:768px){ .menu-head{flex-direction:column;align-items:flex-start!important;gap:20px!important} header nav{gap:16px!important} .two-col-menu{grid-template-columns:1fr!important} }
+      `), /*#__PURE__*/React.createElement("div", {
+    className: "menu"
+  }, /*#__PURE__*/React.createElement(Header, null), /*#__PURE__*/React.createElement("section", {
+    id: "meni"
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      maxWidth: "var(--content-max)",
+      margin: "0 auto",
+      padding: "80px 40px 40px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "menu-head",
+    style: {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "flex-end",
+      gap: "24px",
+      marginBottom: "36px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: "14px"
+    }
+  }, /*#__PURE__*/React.createElement(__ds_scope.SectionLabel, null, "Meni"), /*#__PURE__*/React.createElement("h1", {
+    style: {
+      fontFamily: "var(--font-display)",
+      fontWeight: 500,
+      fontSize: "var(--fs-display)",
+      lineHeight: 1.03,
+      margin: 0
+    }
+  }, "\u0160ta se kuva kod nas"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexWrap: "wrap",
+      gap: "8px",
+      position: "sticky",
+      top: "72px",
+      background: "var(--obsidian)",
+      paddingBottom: "18px",
+      paddingTop: "6px",
+      zIndex: 10,
+      borderBottom: "1px solid var(--border-on-dark)"
+    }
+  }, __ds_scope.MENU_CATEGORIES.map(c => /*#__PURE__*/React.createElement("button", {
+    key: c.name,
+    onClick: () => jump(c.name),
+    style: {
+      fontFamily: "var(--font-body)",
+      fontSize: "0.75rem",
+      fontWeight: 500,
+      letterSpacing: "0.1em",
+      textTransform: "uppercase",
+      cursor: "pointer",
+      padding: "8px 14px",
+      borderRadius: "var(--radius-md)",
+      border: `1px solid ${active === c.name ? "var(--accent)" : "var(--border-on-dark)"}`,
+      background: active === c.name ? "var(--accent)" : "transparent",
+      color: active === c.name ? "var(--accent-contrast)" : "var(--text-on-dark-muted)",
+      transition: "all .2s ease"
+    }
+  }, c.name)))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      maxWidth: "var(--content-max)",
+      margin: "0 auto",
+      padding: "0 40px 96px"
+    }
+  }, __ds_scope.MENU_CATEGORIES.map(c => /*#__PURE__*/React.createElement("div", {
+    key: c.name,
+    id: "cat-" + c.name,
+    style: {
+      paddingTop: "56px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "baseline",
+      justifyContent: "space-between",
+      gap: "16px",
+      marginBottom: "28px",
+      borderBottom: "1px solid var(--border-on-dark)",
+      paddingBottom: "16px"
+    }
+  }, /*#__PURE__*/React.createElement("h2", {
+    style: {
+      fontFamily: "var(--font-display)",
+      fontWeight: 500,
+      fontSize: "var(--fs-title)",
+      margin: 0,
+      color: "var(--white)"
+    }
+  }, c.name), c.note && /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontFamily: "var(--font-body)",
+      fontSize: "var(--fs-small)",
+      color: "var(--text-on-dark-muted)"
+    }
+  }, c.note)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "grid",
+      gridTemplateColumns: "1fr 1fr",
+      columnGap: "56px",
+      rowGap: "26px"
+    },
+    className: "two-col-menu"
+  }, c.items.map(it => /*#__PURE__*/React.createElement(__ds_scope.MenuItem, {
+    key: it.name,
+    onDark: true,
+    name: it.name,
+    price: it.price,
+    description: it.desc
+  }))))), /*#__PURE__*/React.createElement("p", {
+    style: {
+      marginTop: "56px",
+      fontFamily: "var(--font-body)",
+      fontSize: "var(--fs-small)",
+      color: "var(--text-on-dark-muted)"
+    }
+  }, "Za alergene pitajte konobara. Cene su u dinarima."), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: "28px"
+    }
+  }, /*#__PURE__*/React.createElement(__ds_scope.Button, {
+    href: "../homepage/index.html#kontakt"
+  }, "Rezervi\u0161i sto"))))));
+}
+Object.assign(__ds_scope, { Menu });
+})(); } catch (e) { __ds_ns.__errors.push({ path: "ui_kits/menu/Menu.jsx", error: String((e && e.message) || e) }); }
+
+__ds_ns.Button = __ds_scope.Button;
+
+__ds_ns.Icon = __ds_scope.Icon;
+
+__ds_ns.ImagePlaceholder = __ds_scope.ImagePlaceholder;
+
+__ds_ns.InfoRow = __ds_scope.InfoRow;
+
+__ds_ns.SectionLabel = __ds_scope.SectionLabel;
+
+__ds_ns.MenuItem = __ds_scope.MenuItem;
+
+__ds_ns.About = __ds_scope.About;
+
+__ds_ns.Home = __ds_scope.Home;
+
+__ds_ns.Menu = __ds_scope.Menu;
+
+__ds_ns.MENU_CATEGORIES = __ds_scope.MENU_CATEGORIES;
+
+})();
+
+</script>
+<script src="./support.js"></script>
+</head>
+<body>
+<template id="__bundler_thumbnail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#4f0714"/><text x="50" y="58" font-family="Georgia,serif" font-size="20" fill="#B79A63" text-anchor="middle" letter-spacing="3">TABLE</text></svg></template>
+
+<x-dc>
+<helmet>
+<style>
+  html { scroll-behavior: smooth; }
+  body { margin: 0; }
+  * { box-sizing: border-box; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { color: var(--accent-hover); }
+  .tbl-root {
+    --obsidian: #4f0714;
+    --obsidian-soft: #3a0510;
+    --surface-dark: #4f0714;
+    --surface-dark-soft: #3a0510;
+    --burgundy: #4f0714;
+    --kingblue: #0e2c59;
+    --hairline-dark: #6a2531;
+    --border-on-dark: #6a2531;
+  }
+  .tbl-root a.navlink:hover { color: var(--accent) !important; }
+  .tbl-root .navlink { white-space: nowrap; }
+  @media (max-width: 900px) {
+    .tbl-pad { padding-left: 24px !important; padding-right: 24px !important; }
+    .tbl-2col { grid-template-columns: 1fr !important; gap: 40px !important; }
+    .tbl-nav { display: none !important; }
+  }
+
+  .tbl-mobile-nav { display: none; }
+  .tbl-hamburger { display: none; }
+  .tbl-mobile-nav a { font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-on-dark-muted); padding: 13px 2px; border-bottom: 1px solid rgba(183,154,99,0.16); transition: color .2s ease; }
+  .tbl-mobile-nav a:hover { color: var(--accent); }
+  @media (max-width: 900px) {
+    .tbl-hamburger { display: inline-flex !important; }
+    .tbl-mobile-nav.open { display: flex !important; }
+    .tbl-menu-grid > div:first-child { position: static !important; top: auto !important; }
+    .tbl-cat-scroll { flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 14px !important; scrollbar-width: none; }
+    .tbl-cat-scroll::-webkit-scrollbar { display: none; }
+    .tbl-cat-scroll button { flex: 0 0 auto; }
+  }
+  @media (max-width: 560px) {
+    .tbl-desk-reserve { display: none !important; }
+  }
+</style>
+</helmet>
+
+<div class="tbl-root" style="background: var(--ivory); color: var(--text-body); font-family: var(--font-body); min-height: 100vh; display: flex; flex-direction: column;">
+
+  <!-- Header -->
+  <header data-screen-label="Header" style="position: sticky; top: 0; z-index: 40; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; padding: 16px 44px; background: rgba(63,7,20,0.92); border-bottom: 1px solid rgba(183,154,99,0.35); backdrop-filter: saturate(140%) blur(8px);">
+    <nav class="tbl-nav" style="display: flex; gap: 34px; align-items: center; justify-self: start; white-space: nowrap;">
+      <a class="navlink" href="index.html#prica" style="font-family: var(--font-display); font-size: 1rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-on-dark-muted); transition: color .2s ease;">O nama</a>
+      <a class="navlink" href="galerija.html" style="font-family: var(--font-display); font-size: 1rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-on-dark-muted); transition: color .2s ease;">Galerija</a>
+      <a class="navlink" href="meni.html" style="font-family: var(--font-display); font-size: 1rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-on-dark-muted); transition: color .2s ease;">Meni</a>
+      <a class="navlink" href="kontakt.html" style="font-family: var(--font-display); font-size: 1rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); transition: color .2s ease;">Kontakt</a>
+    </nav>
+    <a href="index.html" style="display: flex; align-items: center; justify-self: center; padding: 10px 0;">
+      <img src="assets/wordmark-white.png" alt="TABLE" style="height: 26px; width: auto; display: block;">
+    </a>
+    <div style="justify-self: end; display: flex; align-items: center; gap: 14px;">
+      <span class="tbl-desk-reserve" style="display: inline-flex;"><x-import component-from-global-scope="TABLERestaurantDesignSystem_e984dc.Button" href="tel:+381692224443" size="sm" variant="outline" on-dark="true" hint-size="auto,38px">Rezerviši sto</x-import></span>
+      <button class="tbl-hamburger" data-nav-toggle="true" aria-label="Otvori meni" style="width: 44px; height: 44px; align-items: center; justify-content: center; background: transparent; border: 1px solid rgba(183,154,99,0.5); border-radius: 6px; cursor: pointer; padding: 0; color: var(--accent);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg></button>
+    </div>
+    <nav class="tbl-mobile-nav" data-mobile-nav="true" style="position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; padding: 8px 24px 22px; background: rgba(63,7,20,0.98); border-bottom: 1px solid rgba(183,154,99,0.35); backdrop-filter: saturate(140%) blur(8px);">
+      <a href="index.html#prica">O nama</a>
+      <a href="galerija.html">Galerija</a>
+      <a href="meni.html">Meni</a>
+      <a href="kontakt.html" style="color: var(--accent);">Kontakt</a>
+      <span style="margin-top: 18px;"><x-import component-from-global-scope="TABLERestaurantDesignSystem_e984dc.Button" href="tel:+381692224443" on-dark="true" style="width: 100%; justify-content: center;" hint-size="100%,46px">Rezerviši sto</x-import></span>
+    </nav>
+  </header>
+
+  <!-- Kontakt -->
+  <section data-screen-label="Kontakt" style="flex: 1;">
+    <div class="tbl-pad tbl-2col" style="max-width: var(--content-max); margin: 0 auto; padding: 100px 40px 120px; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 72px; align-items: center;">
+      <div style="display: flex; flex-direction: column; gap: 30px;">
+        <span style="display: inline-flex; align-items: center; gap: 14px; font-size: 1rem; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; color: var(--accent);">Kontakt i rezervacije<span aria-hidden="true" style="display: inline-block; width: 44px; height: 1px; background: var(--accent); opacity: 0.7;"></span></span>
+        <h1 style="font-family: var(--font-display); font-weight: 500; font-size: var(--fs-display); line-height: 1.05; margin: 0; color: var(--text-strong); max-width: 13ch;">Svratite ili nas pozovite</h1>
+        <p style="font-size: var(--fs-body); line-height: 1.7; color: var(--text-body); max-width: var(--prose-max); margin: 0;">Za veće proslave i poslovne večere javite se telefonom ili mejlom, pa ćemo zajedno složiti sto i meni.</p>
+        <div style="display: flex; flex-direction: column; gap: 22px;">
+          <x-import component-from-global-scope="TABLERestaurantDesignSystem_e984dc.InfoRow" icon="location" label="Lokacija" value="Save Maškovića 2, Voždovac, Beograd" hint-size="100%,48px"></x-import>
+          <x-import component-from-global-scope="TABLERestaurantDesignSystem_e984dc.InfoRow" icon="hours" label="Radno vreme" value="Svaki dan · 08 - 23h" hint-size="100%,48px"></x-import>
+          <x-import component-from-global-scope="TABLERestaurantDesignSystem_e984dc.InfoRow" icon="phone" label="Telefon" value="+381 69 2224 443" href="tel:+381692224443" hint-size="100%,48px"></x-import>
+          <x-import component-from-global-scope="TABLERestaurantDesignSystem_e984dc.InfoRow" icon="reservation" label="Email" value="office@tablerestaurant.rs" href="mailto:office@tablerestaurant.rs" hint-size="100%,48px"></x-import>
+          <x-import component-from-global-scope="TABLERestaurantDesignSystem_e984dc.InfoRow" icon="instagram" label="Instagram" value="@table_restaurant_belgrade" href="https://www.instagram.com/table_restaurant_belgrade/" hint-size="100%,48px"></x-import>
+        </div>
+        <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-top: 4px;">
+          <x-import component-from-global-scope="TABLERestaurantDesignSystem_e984dc.Button" href="tel:+381692224443" hint-size="auto,44px">Pozovi za rezervaciju</x-import>
+          
+        </div>
+      </div>
+      <div>
+        <iframe title="Mapa - TABLE Restaurant" src="https://www.google.com/maps/embed?pb=!1m16!1m12!1m3!1d2831.5!2d20.483!3d44.768!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!2m1!1sTABLE%20Restaurant%2C%20Save%20Ma%C5%A1kovi%C4%87a%202%2C%20Beograd!5e0!3m2!1ssr!2srs!4v1721000000000" style="display: block; width: 100%; aspect-ratio: 4 / 3; border: 1px solid var(--hairline);" loading="lazy" allowfullscreen="true" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <a href="https://maps.app.goo.gl/sExFC6KWA6Q9zDL16" target="_blank" rel="noopener" style="display: inline-block; margin-top: 12px; font-size: var(--fs-small); letter-spacing: 0.04em;">Otvori u Google mapama</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer style="background: var(--obsidian-soft); color: var(--text-on-dark-muted); border-top: 1px solid var(--border-on-dark);">
+    <div class="tbl-pad" style="max-width: var(--content-max); margin: 0 auto; padding: 48px 40px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 28px;">
+      <img src="assets/wordmark-white.png" alt="TABLE" style="height: 20px; width: auto; display: block;">
+      <span style="font-size: var(--fs-small);">Save Maškovića 2, Voždovac · Svaki dan 08 - 23h · +381 69 2224 443</span>
+    </div>
+  </footer>
+
+</div>
+</x-dc>
+</body>
+</html>
